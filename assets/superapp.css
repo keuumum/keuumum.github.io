@@ -435,3 +435,48 @@ body[data-hub] { background: #f4efe6; color: #1d2228; --kh-card: #fff; --kh-line
 #khSvg .walk .wave { animation: none; }
 @media (prefers-reduced-motion: reduce) { .kh-scene *, .hBub { animation: none !important; transition: none !important; } }
 body[data-hub] keuumum-nav:not([data-mode]) { display: none; }
+
+/* ---------- Menu bawah (kiri = Beranda keuumum.github.io) ---------- */
+body[data-hub] { padding-bottom: calc(62px + env(safe-area-inset-bottom)); }
+.kh-nav {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+  display: flex; background: var(--kh-card); border-top: 1px solid color-mix(in srgb, var(--kh-line) 25%, transparent);
+  padding-bottom: env(safe-area-inset-bottom); box-shadow: 0 -2px 10px rgba(0,0,0,.06);
+}
+.kh-nav a {
+  flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  min-height: 62px; font-size: 11px; font-weight: 600; color: var(--kh-muted); text-decoration: none;
+}
+.kh-nav a.on { color: #1a73e8; }
+@media (prefers-color-scheme: dark) { .kh-nav a.on { color: #6ea8fe; } }
+.kh-nav a:focus-visible { outline: 2px solid #1a73e8; outline-offset: -4px; }
+
+/* ---------- Jejak di halaman bagian ---------- */
+.kh-jejak { display: flex; gap: 6px; align-items: center; padding: 6px 14px; background: #0a3d6b; color: #cfe0f2; font-size: 12.5px; }
+.kh-jejak a { color: #fff; font-weight: 600; text-decoration: none; }
+.kh-jejak a:hover { text-decoration: underline; }
+
+/* ---------- Gerak latar ---------- */
+@keyframes kh-ombak { from { transform: translateX(0); } to { transform: translateX(-32px); } }
+#khSvg .kh-ombak { animation: kh-ombak 3.2s linear infinite; }
+#khSvg .kh-ombak.o1 { animation-duration: 4.4s; animation-direction: reverse; }
+@keyframes kh-angin { 0%,100% { transform: rotate(-2deg); } 50% { transform: rotate(3deg); } }
+#khSvg .kh-daun { transform-box: fill-box; transform-origin: 50% 60%; animation: kh-angin 3.5s ease-in-out infinite; }
+@keyframes kh-jatuh { 0% { transform: translateY(-30px); opacity: 0; } 8% { opacity: 1; } 88% { opacity: 1; } 100% { transform: translateY(330px); opacity: 0; } }
+#khSvg .kh-uang { animation: kh-jatuh 10s linear infinite; pointer-events: none; }
+@keyframes kh-goyang { from { transform: rotate(-28deg); } to { transform: rotate(28deg); } }
+#khSvg .kh-uang-in { transform-box: fill-box; transform-origin: center; animation: kh-goyang 1.6s ease-in-out infinite alternate; }
+@keyframes kh-putar { to { transform: rotate(360deg); } }
+#khSvg .kh-roda { animation: kh-putar 9s linear infinite; }
+#khSvg .kh-jarum { animation: kh-putar 12s linear infinite; }
+@keyframes kh-garis { from { stroke-dashoffset: 120; } 60%, to { stroke-dashoffset: 0; } }
+#khSvg .kh-naik { stroke-dasharray: 120; animation: kh-garis 4s ease-out infinite; }
+@keyframes kh-cek { 0%, 15% { opacity: 0; } 25%, 85% { opacity: 1; } 100% { opacity: 0; } }
+#khSvg .kh-cek { animation: kh-cek 6s ease-in-out infinite; }
+#khSvg .kh-cek.c1 { animation-delay: .8s; } #khSvg .kh-cek.c2 { animation-delay: 1.6s; }
+@keyframes kh-lup { 0%,100% { transform: translate(0, 0); } 50% { transform: translate(-30px, -48px); } }
+#khSvg .kh-lup { animation: kh-lup 6s ease-in-out infinite; }
+@keyframes kh-imbang { 0%,100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
+#khSvg .kh-timbang { transform-box: view-box; transform-origin: 0 44px; animation: kh-imbang 4s ease-in-out infinite; }
+@keyframes kh-cap { 0%, 60%, 100% { transform: translateY(0); } 70% { transform: translateY(8px); } }
+#khSvg .kh-stamper { animation: kh-cap 3s ease-in-out infinite; }

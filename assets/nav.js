@@ -11,6 +11,7 @@
  *   dibuat oleh hub.js. Tanpa data-mode dan tanpa data-hub: bar gelap.
  *
  * MENAMBAH APLIKASI: cukup tambahkan di DAFTAR di bawah.
+ * gambar (opsional): 'brankas' | 'aset' | 'kantor' | 'dokumen'. Tanpa gambar = kios bertuliskan nama aplikasi.
  * Beranda, halaman bagian, dan menu pindah aplikasi ikut berubah.
  * Semua tautan dibuka di tab yang sama.
  */
@@ -32,12 +33,14 @@
         warna: '#22604a',
         href: '/keuangan/',
         adegan: { judul: 'Brankas Keuangan', ajak: 'Ketuk brankasnya!' },
+        gambar: 'brankas',
         apps: [
           {
             id: 'sembalun',
             nama: 'SEMBALUN',
             ket: 'Pengajuan RAB, PA, dan Kontrak',
-            href: '/keuangan/sembalun/'
+            href: '/keuangan/sembalun/',
+            gambar: 'dokumen'
           }
         ]
       },
@@ -48,12 +51,14 @@
         warna: '#2b5c86',
         href: '/akuntansi/',
         adegan: { judul: 'Gudang Aset', ajak: 'Ketuk kotak asetnya!' },
+        gambar: 'aset',
         apps: [
           {
             id: 'aset',
             nama: 'Aset UPKL',
             ket: 'Scan, inventarisasi, dan cari aset',
-            href: '/akuntansi/asset/'
+            href: '/akuntansi/asset/',
+            gambar: 'aset'
           }
         ]
       },
@@ -64,12 +69,14 @@
         warna: '#9c6814',
         href: '/umum/',
         adegan: { judul: 'Kantor Umum', ajak: 'Ketuk kantornya!' },
+        gambar: 'kantor',
         apps: [
           {
             id: 'umum-upkl',
             nama: 'Umum UPKL',
             ket: 'Ruang rapat, kupon BBM, SPPD, dan data pegawai',
-            href: '/umum/'
+            href: '/umum/',
+            gambar: 'kantor'
           }
         ]
       }
@@ -282,12 +289,39 @@
       document.body.appendChild(btn);
     }
 
+    if (target && !(script && script.getAttribute('data-jejak') === 'tidak')) pasangJejak(target);
+
     var host = document.createElement('keuumum-nav');
     host.setAttribute('data-mode', 'tombol');
     document.body.appendChild(host);
     var shadow = host.attachShadow({ mode: 'open' });
     shadow.innerHTML = '<style>' + CSS + '</style>' + panelHTML(true);
     wirePanel(shadow, btn);
+  }
+
+  /* ---------- Jejak: Keu & Umum > Bagian > Aplikasi ---------- */
+
+  function pasangJejak(appbar) {
+    var here = KEUUMUM.here;
+    if (!here.bagian || document.body.hasAttribute('data-hub')) return;
+
+    var items = [link('/', 'j', esc(KEUUMUM.nama))];
+    if (here.app && here.app.href !== here.bagian.href) items.push(link(here.bagian.href, 'j', esc(here.bagian.nama)));
+    items.push('<span class="j cur" aria-current="page">' + esc(here.app ? here.app.nama : here.bagian.nama) + '</span>');
+
+    var host = document.createElement('keuumum-nav');
+    host.setAttribute('data-mode', 'jejak');
+    var sh = host.attachShadow({ mode: 'open' });
+    sh.innerHTML = '<style>' +
+      ':host { all: initial; display: block; font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }' +
+      'nav { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; padding: 6px 14px; background: #0a3d6b; color: #cfe0f2; font-size: 12.5px; line-height: 1.4; }' +
+      '.j { color: #fff; text-decoration: none; font-weight: 600; padding: 2px 4px; border-radius: 6px; }' +
+      'a.j:hover { background: rgba(255,255,255,.14); }' +
+      '.j.cur { color: #cfe0f2; font-weight: 500; }' +
+      '.sep { opacity: .6; }' +
+      'a:focus-visible { outline: 2px solid #ffd400; outline-offset: 1px; }' +
+      '</style><nav aria-label="Lokasi">' + items.join('<span class="sep" aria-hidden="true">›</span>') + '</nav>';
+    appbar.parentNode.insertBefore(host, appbar.nextSibling);
   }
 
   /* ---------- Mulai ---------- */
