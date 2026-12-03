@@ -3,13 +3,12 @@
  *
  * Satu file ini dipakai SEMUA halaman di keuumum.github.io:
  *
- *   Halaman sendiri (beranda, Keuangan, SEMBALUN):
- *     <script src="/assets/nav.js" defer></script>
- *     -> bar navigasi di atas halaman
- *
- *   Aplikasi HP yang sudah punya appbar (Aset UPKL, Umum UPKL):
+ *   Halaman yang punya appbar biru (SEMBALUN, Aset UPKL, Umum UPKL):
  *     <script src="/assets/nav.js" data-mode="tombol" defer></script>
  *     -> satu tombol kecil di appbar untuk pindah aplikasi
+ *
+ *   Beranda & halaman bagian (body data-hub="..."): appbar dan tombol
+ *   dibuat oleh hub.js. Tanpa data-mode dan tanpa data-hub: bar gelap.
  *
  * MENAMBAH APLIKASI: cukup tambahkan di DAFTAR di bawah.
  * Beranda, halaman bagian, dan menu pindah aplikasi ikut berubah.
@@ -32,18 +31,13 @@
         ket: 'Anggaran, pencadangan, dan kontrak',
         warna: '#22604a',
         href: '/keuangan/',
+        adegan: { judul: 'Brankas Keuangan', ajak: 'Ketuk brankasnya!' },
         apps: [
           {
             id: 'sembalun',
             nama: 'SEMBALUN',
             ket: 'Pengajuan RAB, PA, dan Kontrak',
-            href: '/keuangan/sembalun/',
-            tautan: [
-              {
-                nama: 'Spreadsheet monitoring',
-                href: 'https://docs.google.com/spreadsheets/d/109OIGOIPeR0zCHuVfAobm9YGFVizaWz-hhsiF5hd9us/edit'
-              }
-            ]
+            href: '/keuangan/sembalun/'
           }
         ]
       },
@@ -53,6 +47,7 @@
         ket: 'Aset dan inventarisasi',
         warna: '#2b5c86',
         href: '/akuntansi/',
+        adegan: { judul: 'Gudang Aset', ajak: 'Ketuk kotak asetnya!' },
         apps: [
           {
             id: 'aset',
@@ -68,6 +63,7 @@
         ket: 'Layanan bagian umum',
         warna: '#9c6814',
         href: '/umum/',
+        adegan: { judul: 'Kantor Umum', ajak: 'Ketuk kantornya!' },
         apps: [
           {
             id: 'umum-upkl',
@@ -265,6 +261,7 @@
   /* ---------- Mode tombol (untuk appbar aplikasi PWA) ---------- */
 
   function renderTombol(selector) {
+    if (document.querySelector('.keuumum-pindah')) return;
     var target = document.querySelector(selector || '.appbar');
     var btn = document.createElement('button');
     btn.type = 'button';
@@ -298,7 +295,11 @@
   var script = document.currentScript;
   var mode = script && script.getAttribute('data-mode');
 
+  KEUUMUM.pasangTombol = renderTombol;
+
   function start() {
+    // Beranda & halaman bagian: hub.js membuat appbar lalu memanggil pasangTombol.
+    if (document.body.hasAttribute('data-hub')) return;
     if (mode === 'tombol') {
       renderTombol(script && script.getAttribute('data-target'));
       return;
