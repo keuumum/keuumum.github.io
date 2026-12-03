@@ -160,6 +160,7 @@
     '.panel { position: fixed; z-index: 2147483001; top: calc(env(safe-area-inset-top) + 56px); right: 12px; width: min(380px, calc(100vw - 24px)); max-height: calc(100vh - 80px); overflow: auto;',
     '  background: #fff; color: #1b2a28; border-radius: 16px; box-shadow: 0 24px 60px rgba(0,0,0,.28); padding: 10px; }',
     '.panel.kiri { left: 12px; right: auto; }',
+    '.panel.bawah { top: auto; bottom: calc(env(safe-area-inset-bottom) + 76px); left: 50%; right: auto; transform: translateX(-50%); max-height: calc(100vh - 120px); }',
     '.scrim[hidden], .panel[hidden] { display: none; }',
     '.home { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 10px; font-weight: 750; font-size: 15px; }',
     '.home:hover, .app:hover, .sec-h:hover { background: #eef3f0; }',
@@ -167,6 +168,7 @@
     '.sec { border-top: 1px solid #e3e9e6; margin-top: 6px; padding-top: 6px; }',
     '.sec-h { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 10px; font-size: 12px; font-weight: 700; color: #4f605c; }',
     '.sec-h i { width: 8px; height: 8px; border-radius: 50%; background: var(--c); flex: none; }',
+    '.sec-h em { margin-left: auto; font-style: normal; font-weight: 600; font-size: 11.5px; color: var(--c); }',
     '.app { display: block; padding: 9px 10px 9px 26px; border-radius: 10px; }',
     '.app b { display: block; font-size: 15px; font-weight: 700; }',
     '.app small { display: block; font-size: 12.5px; color: #6a7b77; line-height: 1.35; }',
@@ -175,9 +177,12 @@
     '.empty { padding: 6px 10px 8px 26px; font-size: 13px; color: #8a9893; }',
     '@media (prefers-color-scheme: dark) { :host([data-mode="tombol"]) .panel { background: #1e242b; color: #e8ecf0; }',
     '  :host([data-mode="tombol"]) .home:hover, :host([data-mode="tombol"]) .app:hover, :host([data-mode="tombol"]) .sec-h:hover { background: #2a323b; }',
-    '  :host([data-mode="tombol"]) .sec { border-color: #323b45; } :host([data-mode="tombol"]) .app[aria-current] { background: #23382f; } }',
+    '  :host([data-mode="tombol"]) .sec { border-color: #323b45; } :host([data-mode="tombol"]) .app[aria-current] { background: #23382f; }',
+    '  :host([data-mode="tombol"]) .app[aria-current] b::after { color: #8fd3b6; } :host([data-mode="tombol"]) .home small, :host([data-mode="tombol"]) .app small { color: #a7b3bd; } }',
     '@media (prefers-reduced-motion: no-preference) { .panel:not([hidden]) { animation: turun .16s ease-out; } }',
-    '@keyframes turun { from { opacity: 0; transform: translateY(-6px); } }'
+    '@keyframes turun { from { opacity: 0; transform: translateY(-6px); } }',
+    '.panel.bawah:not([hidden]) { animation: naik .16s ease-out; }',
+    '@keyframes naik { from { opacity: 0; transform: translate(-50%, 8px); } to { transform: translate(-50%, 0); } }'
   ].join('\n');
 
   function esc(s) {
@@ -199,7 +204,7 @@
 
     KEUUMUM.bagian.forEach(function (b) {
       html += '<div class="sec" style="--c:' + esc(b.warna) + '">' +
-        link(b.href, 'sec-h', '<i></i>' + esc(b.nama));
+        link(b.href, 'sec-h', '<i></i>' + esc(b.nama) + '<em>Beranda ' + esc(b.nama) + ' ›</em>');
       if (!b.apps.length) {
         html += '<div class="empty">Belum ada aplikasi</div>';
       }
@@ -213,14 +218,18 @@
     return html + '</div>';
   }
 
+  // Satu panel bisa dibuka dari beberapa tombol (appbar & tengah menu bawah).
   function wirePanel(root, button) {
     var scrim = root.querySelector('.scrim');
     var panel = root.querySelector('.panel');
+    var aktif = button;
 
-    function open() {
+    function open(btn) {
+      aktif = btn || button;
+      panel.classList.toggle('bawah', aktif.classList.contains('keuumum-tengah'));
       scrim.hidden = false;
       panel.hidden = false;
-      button.setAttribute('aria-expanded', 'true');
+      aktif.setAttribute('aria-expanded', 'true');
       var first = panel.querySelector('a');
       if (first) first.focus();
     }
@@ -228,18 +237,57 @@
       if (panel.hidden) return;
       scrim.hidden = true;
       panel.hidden = true;
-      button.setAttribute('aria-expanded', 'false');
-      button.focus();
+      aktif.setAttribute('aria-expanded', 'false');
+      aktif.focus();
+    }
+    function ikat(btn) {
+      btn.addEventListener('click', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        if (panel.hidden) open(btn); else close();
+      });
     }
 
-    button.addEventListener('click', function (e) {
-      e.preventDefault();
-      e.stopPropagation();
-      if (panel.hidden) open(); else close();
-    });
+    ikat(button);
     scrim.addEventListener('click', close);
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
     root.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+    return { ikat: ikat };
+  }
+
+  /* ---------- Tombol di tengah menu bawah ---------- */
+
+  function pasangTengah(panelCtl) {
+    var nav = document.querySelector('#nav, nav.nav, .kh-nav');
+    if (!nav || nav.querySelector('.keuumum-tengah')) return;
+
+    if (!document.getElementById('keuumum-tengah-css')) {
+      var st = document.createElement('style');
+      st.id = 'keuumum-tengah-css';
+      st.textContent =
+        '.keuumum-tengah { flex: 1; min-width: 0; white-space: nowrap; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 2px;' +
+        '  background: none; border: 0; border-radius: 0; padding: 0 0 7px; font: inherit; font-size: 10.5px; font-weight: 700; color: #0b5394; cursor: pointer; }' +
+        '.keuumum-tengah .kt-bulat { display: grid; place-items: center; width: 50px; height: 50px; margin-top: -24px; border-radius: 50%;' +
+        '  background: linear-gradient(135deg, #1a73e8, #0a3d6b); color: #fff; border: 4px solid var(--card, var(--kh-card, #fff));' +
+        '  box-shadow: 0 6px 14px rgba(11, 83, 148, .4); }' +
+        '.keuumum-tengah:hover .kt-bulat { filter: brightness(1.1); }' +
+        '.keuumum-tengah:focus-visible { outline: none; } .keuumum-tengah:focus-visible .kt-bulat { outline: 3px solid #ffd400; outline-offset: 2px; }' +
+        '@media (prefers-color-scheme: dark) { .keuumum-tengah { color: #6ea8fe; } }';
+      document.head.appendChild(st);
+    }
+
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'keuumum-tengah';
+    btn.setAttribute('aria-haspopup', 'dialog');
+    btn.setAttribute('aria-expanded', 'false');
+    btn.setAttribute('aria-label', 'Beranda ' + KEUUMUM.nama + ' dan aplikasi lain');
+    btn.innerHTML = '<span class="kt-bulat">' + GRID + '</span>' + esc(KEUUMUM.nama);
+
+    // Disisipkan tepat di tengah menu bawah.
+    var items = nav.children;
+    nav.insertBefore(btn, items[Math.floor(items.length / 2)] || null);
+    panelCtl.ikat(btn);
   }
 
   /* ---------- Mode bar ---------- */
@@ -296,7 +344,7 @@
     document.body.appendChild(host);
     var shadow = host.attachShadow({ mode: 'open' });
     shadow.innerHTML = '<style>' + CSS + '</style>' + panelHTML(true);
-    wirePanel(shadow, btn);
+    pasangTengah(wirePanel(shadow, btn));
   }
 
   /* ---------- Jejak: Keu & Umum > Bagian > Aplikasi ---------- */
